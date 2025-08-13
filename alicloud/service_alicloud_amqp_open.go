@@ -318,9 +318,10 @@ func (s *AmqpOpenService) DescribeAmqpBinding(id string) (object map[string]inte
 				return v.(map[string]interface{}), nil
 			}
 		}
-
-		if nextToken, ok := response["NextToken"].(string); ok && nextToken != "" {
-			request["NextToken"] = nextToken
+		nextToken, _ := jsonpath.Get("$.Data.NextToken", response)
+		nextTokenStr, _ := nextToken.(string)
+		if nextTokenStr != "" {
+			request["NextToken"] = nextTokenStr
 		} else {
 			break
 		}
