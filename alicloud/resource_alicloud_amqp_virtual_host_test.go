@@ -234,7 +234,7 @@ func TestUnitAliCloudAmqpVirtualHost(t *testing.T) {
 				StatusCode: tea.Int(400),
 			}
 		})
-		err := resourceAliCloudAmqpVirtualHostCreate(d, rawClient)
+		err := resourceAlicloudAmqpVirtualHostCreate(d, rawClient)
 		patches.Reset()
 		assert.NotNil(t, err)
 	})
@@ -251,7 +251,7 @@ func TestUnitAliCloudAmqpVirtualHost(t *testing.T) {
 			}
 			return responseMock["CreateNormal"]("")
 		})
-		err := resourceAliCloudAmqpVirtualHostCreate(d, rawClient)
+		err := resourceAlicloudAmqpVirtualHostCreate(d, rawClient)
 		patches.Reset()
 		assert.NotNil(t, err)
 	})
@@ -268,7 +268,7 @@ func TestUnitAliCloudAmqpVirtualHost(t *testing.T) {
 			}
 			return responseMock["CreateNormal"]("")
 		})
-		err := resourceAliCloudAmqpVirtualHostCreate(dCreate, rawClient)
+		err := resourceAlicloudAmqpVirtualHostCreate(dCreate, rawClient)
 		patches.Reset()
 		assert.Nil(t, err)
 	})
@@ -337,7 +337,7 @@ func TestUnitAliCloudAmqpVirtualHost(t *testing.T) {
 			}
 			return responseMock["ReadNormal"]("")
 		})
-		err := resourceAliCloudAmqpVirtualHostRead(d, rawClient)
+		err := resourceAlicloudAmqpVirtualHostRead(d, rawClient)
 		patcheDorequest.Reset()
 		assert.Nil(t, err)
 	})
@@ -353,7 +353,7 @@ func TestUnitAliCloudAmqpVirtualHost(t *testing.T) {
 			}
 			return responseMock["ReadNormal"]("")
 		})
-		err := resourceAliCloudAmqpVirtualHostRead(d, rawClient)
+		err := resourceAlicloudAmqpVirtualHostRead(d, rawClient)
 		patcheDorequest.Reset()
 		assert.NotNil(t, err)
 	})
@@ -374,7 +374,7 @@ func TestUnitAliCloudAmqpVirtualHost(t *testing.T) {
 		patcheDescribeAmqpVirtualHost := gomonkey.ApplyMethod(reflect.TypeOf(&AmqpOpenService{}), "DescribeAmqpVirtualHost", func(*AmqpOpenService, string) (map[string]interface{}, error) {
 			return responseMock["ReadNormal"]("")
 		})
-		err := resourceAliCloudAmqpVirtualHostRead(resourceData1, rawClient)
+		err := resourceAlicloudAmqpVirtualHostRead(resourceData1, rawClient)
 		patcheDorequest.Reset()
 		patcheDescribeAmqpVirtualHost.Reset()
 		assert.Nil(t, err)
