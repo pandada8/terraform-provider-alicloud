@@ -3,6 +3,7 @@ package alicloud
 import (
 	"fmt"
 	"log"
+	"os"
 	"time"
 
 	"github.com/PaesslerAG/jsonpath"
@@ -1139,6 +1140,9 @@ func resourceAliCloudRedisTairInstanceDelete(d *schema.ResourceData, meta interf
 		return WrapErrorf(err, DefaultErrorMsg, d.Id(), action, AlibabaCloudSdkGoERROR)
 	}
 
+	if os.Getenv("ALICLOUD_SKIP_DELETE_WAITING") == "true" {
+		return nil
+	}
 	redisServiceV2 := RedisServiceV2{client}
 	stateConf := BuildStateConf([]string{}, []string{""}, d.Timeout(schema.TimeoutDelete), 5*time.Minute, redisServiceV2.RedisTairInstanceStateRefreshFunc(d.Id(), "InstanceStatus", []string{}))
 	if _, err := stateConf.WaitForState(); err != nil {
