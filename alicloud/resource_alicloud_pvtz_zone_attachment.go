@@ -1,11 +1,13 @@
 package alicloud
 
 import (
+	"bytes"
 	"fmt"
 	"log"
 	"time"
 
 	"github.com/aliyun/terraform-provider-alicloud/alicloud/connectivity"
+	"github.com/hashicorp/terraform-plugin-sdk/helper/hashcode"
 	"github.com/hashicorp/terraform-plugin-sdk/helper/resource"
 	"github.com/hashicorp/terraform-plugin-sdk/helper/schema"
 )
@@ -64,6 +66,15 @@ func resourceAlicloudPvtzZoneAttachment() *schema.Resource {
 							Optional: true,
 						},
 					},
+				},
+				Set: func(v interface{}) int {
+					var buf bytes.Buffer
+					m := v.(map[string]interface{})
+					buf.WriteString(fmt.Sprintf("%s-", m["vpc_id"].(string)))
+					if vpcType, ok := m["vpc_type"].(string); ok && vpcType != "" {
+						buf.WriteString(fmt.Sprintf("%s-", vpcType))
+					}
+					return hashcode.String(buf.String())
 				},
 			},
 			"zone_id": {
