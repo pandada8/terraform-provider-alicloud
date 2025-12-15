@@ -174,14 +174,28 @@ func resourceAlicloudDBDatabaseDelete(d *schema.ResourceData, meta interface{}) 
 	if err := rdsService.WaitForDBInstance(parts[0], Running, 1800); err != nil {
 		return WrapError(err)
 	}
-	response, err := client.RpcPost("Rds", "2014-08-15", action, nil, request, false)
-	if err != nil {
-		if NotFoundError(err) || IsExpectedErrors(err, []string{"InvalidDBName.NotFound"}) {
-			return nil
+	var response interface{}
+	deleted := false
+	err = resource.Retry(5*time.Minute, func() *resource.RetryError {
+		var err error
+		response, err = client.RpcPost("Rds", "2014-08-15", action, nil, request, false)
+		if err != nil {
+			// 在这里处理流控
+			if NotFoundError(err) || IsExpectedErrors(err, []string{"InvalidDBName.NotFound"}) {
+				deleted = true
+				return nil
+			}
+			if IsExpectedErrors(err, OperationDeniedDBStatus) || NeedRetry(err) {
+				return resource.RetryableError(err)
+			}
+			return resource.NonRetryableError(err)
 		}
-		return WrapErrorf(err, DefaultErrorMsg, d.Id(), action, AlibabaCloudSdkGoERROR)
+		addDebug(action, response, request)
+		return nil
+	})
+	if deleted {
+		return nil
 	}
-	addDebug(action, response, request)
 	if err != nil {
 		return WrapErrorf(err, DefaultErrorMsg, d.Id(), action, AlibabaCloudSdkGoERROR)
 	}

@@ -70,10 +70,11 @@ func resourceAlicloudPvtzZoneAttachment() *schema.Resource {
 				Set: func(v interface{}) int {
 					var buf bytes.Buffer
 					m := v.(map[string]interface{})
-					buf.WriteString(fmt.Sprintf("%s-", m["vpc_id"].(string)))
-					if vpcType, ok := m["vpc_type"].(string); ok && vpcType != "" {
-						buf.WriteString(fmt.Sprintf("%s-", vpcType))
+					vpcType, _ := m["vpc_type"].(string)
+					if vpcType == "" {
+						vpcType = "STANDARD"
 					}
+					buf.WriteString(fmt.Sprintf("%s-%s", m["vpc_id"].(string), vpcType))
 					return hashcode.String(buf.String())
 				},
 			},
